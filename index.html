@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOLACE — Contemporary Clothing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=slovia@700,800,900&f[]=schabo-condensed@400,500,600,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FAF5EE;
+      --cream-50: rgba(250, 245, 238, 0.5);
+      --cream-70: rgba(250, 245, 238, 0.7);
+      --cream-30: rgba(250, 245, 238, 0.3);
+      --dark: #1A1410;
+      --dark-soft: #2A2118;
+      --brown: #6B5B4B;
+      --brown-light: #8B7B6B;
+      --gold: #C4956A;
+      --gold-light: #D4B896;
+      --warm-gray: #B8ADA2;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Schabo Condensed', sans-serif;
+      background: #1E1814;
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    /* Cream overlay at 50% opacity */
+    .cream-layer {
+      position: fixed;
+      inset: 0;
+      background: var(--cream);
+      opacity: 0.5;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .cream-layer-subtle {
+      position: absolute;
+      inset: 0;
+      background: var(--cream);
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    /* Fabric texture on base */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='t'%3E%3CfeTurbulence baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23t)' opacity='0.03'/%3E%3C/svg%3E");
+      opacity: 0.4;
+    }
+
+    .content-z { position: relative; z-index: 1; }
+
+    /* Liquid SVG filter applied via class */
+    .liquid-text {
+      filter: url(#liquid);
+      animation: liquidBreathe 5s ease-in-out infinite;
+    }
+    @keyframes liquidBreathe {
+      0%, 100% { transform: translateX(0) scaleY(1); }
+      33% { transform: translateX(2px) scaleY(1.015); }
+      66% { transform: translateX(-1px) scaleY(0.99); }
+    }
+
+    /* Serif accent */
+    .font-serif { font-family: 'Cormorant Garamond', serif; }
+    .font-slovia { font-family: 'Slovia', sans-serif; }
+    .font-schabo { font-family: 'Schabo Condensed', sans-serif; }
+
+    /* Smooth image zoom */
+    .img-zoom { transition: transform 800ms cubic-bezier(0.16, 1, 0.3, 1); }
+    .group:hover .img-zoom { transform: scale(1.08); }
+
+    /* Fade up reveal */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { opacity: 0; }
+    .fade-up.visible { animation: fadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .fd1 { animation-delay: 100ms; }
+    .fd2 { animation-delay: 200ms; }
+    .fd3 { animation-delay: 300ms; }
+    .fd4 { animation-delay: 400ms; }
+    .fd5 { animation-delay: 500ms; }
+    .fd6 { animation-delay: 600ms; }
+
+    /* Marquee */
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .marquee-track { animation: marquee 30s linear infinite; }
+
+    /* Underline animation */
+    .link-underline {
+      position: relative;
+    }
+    .link-underline::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: var(--dark);
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .link-underline:hover::after { width: 100%; }
+
+    /* Product overlay */
+    .prod-overlay {
+      background: linear-gradient(to top, rgba(26,20,16,0.6) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 500ms ease;
+    }
+    .group:hover .prod-overlay { opacity: 1; }
+
+    /* Horizontal scroll */
+    .lookbook-scroll {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .lookbook-scroll::-webkit-scrollbar { display: none; }
+
+    /* Smooth scrollbar for page */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--brown-light); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--brown); }
+
+    /* Nav glass on scroll */
+    .nav-scrolled {
+      background: rgba(250, 245, 238, 0.85) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(26,20,16,0.08);
+    }
+
+    /* Input focus */
+    .input-elegant:focus {
+      border-color: var(--brown);
+      outline: none;
+      background: rgba(250, 245, 238, 0.9);
+    }
+
+    /* Separator line */
+    .sep { height: 1px; background: rgba(26,20,16,0.1); }
+
+    /* Category card */
+    .cat-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(26,20,16,0.5) 0%, rgba(26,20,16,0.1) 40%, transparent 70%);
+      transition: opacity 500ms;
+    }
+    .cat-card:hover::after { background: linear-gradient(to top, rgba(26,20,16,0.65) 0%, rgba(26,20,16,0.15) 50%, transparent 80%); }
+    .cat-card:hover .cat-img { transform: scale(1.06); }
+    .cat-img { transition: transform 800ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      z-index: 9999;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s;
+      opacity: 0;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- SVG Filters for Liquid Text -->
+  <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <filter id="liquid">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.07" numOctaves="3" result="noise" seed="2"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Cream 50% Opacity Layer -->
+  <div class="cream-layer"></div>
+
+  <!-- ==================== NAVIGATION ==================== -->
+  <nav id="mainNav" class="fixed top-0 left-0 w-full z-50 transition-all duration-500">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 py-5 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" class="font-slovia text-2xl font-extrabold tracking-tight" style="color:var(--dark);">SOLACE</a>
+
+      <!-- Desktop Nav -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#new" class="text-xs font-medium tracking-[3px] uppercase link-underline" style="color:var(--brown);">New In</a>
+        <a href="#collections" class="text-xs font-medium tracking-[3px] uppercase link-underline" style="color:var(--brown);">Collections</a>
+        <a href="#lookbook" class="text-xs font-medium tracking-[3px] uppercase link-underline" style="color:var(--brown);">Lookbook</a>
+        <a href="#story" class="text-xs font-medium tracking-[3px] uppercase link-underline" style="color:var(--brown);">Our Story</a>
+      </div>
+
+      <!-- Right icons -->
+      <div class="flex items-center gap-5">
+        <button class="hidden sm:block" style="color:var(--brown);"><i data-lucide="search" class="w-[18px] h-[18px]"></i></button>
+        <button class="hidden sm:block" style="color:var(--brown);"><i data-lucide="user" class="w-[18px] h-[18px]"></i></button>
+        <button class="relative" style="color:var(--brown);">
+          <i data-lucide="shopping-bag" class="w-[18px] h-[18px]"></i>
+          <span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full text-white text-[8px] font-bold flex items-center justify-center" style="background:var(--dark);">2</span>
+        </button>
+        <button id="mobBtn" class="md:hidden" style="color:var(--brown);"><i data-lucide="menu" class="w-5 h-5"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobMenu" class="fixed inset-0 z-40 hidden flex-col items-center justify-center gap-8" style="background:rgba(250,245,238,0.97);backdrop-filter:blur(20px);">
+    <button id="mobClose" class="absolute top-5 right-6" style="color:var(--dark);"><i data-lucide="x" class="w-6 h-6"></i></button>
+    <a href="#new" class="mob-link font-slovia text-4xl font-bold tracking-tight" style="color:var(--dark);">New In</a>
+    <a href="#collections" class="mob-link font-slovia text-4xl font-bold tracking-tight" style="color:var(--dark);">Collections</a>
+    <a href="#lookbook" class="mob-link font-slovia text-4xl font-bold tracking-tight" style="color:var(--dark);">Lookbook</a>
+    <a href="#story" class="mob-link font-slovia text-4xl font-bold tracking-tight" style="color:var(--dark);">Our Story</a>
+  </div>
+
+  <!-- ==================== HERO ==================== -->
+  <section class="content-z min-h-screen flex items-center relative overflow-hidden">
+    <div class="cream-layer-subtle"></div>
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 w-full py-32 grid lg:grid-cols-2 gap-8 lg:gap-4 items-center">
+      <!-- Text -->
+      <div class="order-2 lg:order-1">
+        <p class="fade-up text-xs tracking-[5px] uppercase mb-6" style="color:var(--brown-light);">Autumn / Winter 2024</p>
+
+        <!-- Liquid Brand Name -->
+        <div class="fade-up fd1 relative inline-block">
+          <h1 class="liquid-text font-slovia text-[15vw] md:text-[11vw] lg:text-[9rem] font-black leading-[0.85] tracking-tight" style="color:var(--dark);">SOLACE</h1>
+        </div>
+
+        <p class="fade-up fd2 font-serif text-xl md:text-2xl font-light italic mt-6 leading-relaxed" style="color:var(--brown);">
+          Where silence speaks through fabric,<br>and every thread tells a story.
+        </p>
+
+        <div class="fade-up fd3 mt-10 flex flex-wrap gap-4">
+          <a href="#new" class="group inline-flex items-center gap-3 px-8 py-4 rounded-none text-xs font-semibold tracking-[3px] uppercase text-white transition-all duration-500 hover:tracking-[4px]" style="background:var(--dark);">
+            Explore Collection
+            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+          </a>
+          <a href="#story" class="inline-flex items-center gap-2 px-8 py-4 rounded-none text-xs font-semibold tracking-[3px] uppercase border transition-all duration-300 hover:tracking-[4px]" style="color:var(--dark);border-color:var(--dark);">
+            Our Story
+          </a>
+        </div>
+      </div>
+
+      <!-- Hero Image -->
+      <div class="order-1 lg:order-2 relative">
+        <div class="fade-up fd2 relative overflow-hidden" style="aspect-ratio:3/4;">
+          <img src="https://picsum.photos/seed/solace-hero-model/800/1100.jpg" alt="SOLACE Hero" class="w-full h-full object-cover img-zoom" style="filter:brightness(0.95) contrast(1.05);">
+          <div class="absolute bottom-0 left-0 right-0 h-1/3" style="background:linear-gradient(to top, rgba(250,245,238,0.4), transparent);"></div>
+        </div>
+        <!-- Floating tag -->
+        <div class="fade-up fd4 absolute -bottom-4 -left-4 lg:left-auto lg:-right-4 px-6 py-4" style="background:rgba(250,245,238,0.9);backdrop-filter:blur(10px);">
+          <p class="text-[10px] tracking-[3px] uppercase" style="color:var(--brown-light);">New Season</p>
+          <p class="font-slovia text-lg font-bold mt-1" style="color:var(--dark);">48 Pieces</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MARQUEE ==================== -->
+  <section class="content-z py-5 overflow-hidden border-y" style="border-color:rgba(26,20,16,0.08);">
+    <div class="flex whitespace-nowrap marquee-track">
+      <span class="font-slovia text-5xl md:text-7xl font-black tracking-tight mx-8" style="color:rgba(26,20,16,0.06);">SOLACE</span>
+      <span class="text-2xl mx-4" style="color:rgba(26,20,16,0.1);">✦</span>
+      <span class="font-schabo text-sm tracking-[8px] uppercase mx-8" style="color:rgba(26,20,16,0.12);">Contemporary Clothing</span>
+      <span class="text-2xl mx-4" style="color:rgba(26,20,16,0.1);">✦</span>
+      <span class="font-slovia text-5xl md:text-7xl font-black tracking-tight mx-8" style="color:rgba(26,20,16,0.06);">SOLACE</span>
+      <span class="text-2xl mx-4" style="color:rgba(26,20,16,0.1);">✦</span>
+      <span class="font-schabo text-sm tracking-[8px] uppercase mx-8" style="color:rgba(26,20,16,0.12);">Autumn Winter 2024</span>
+      <span class="text-2xl mx-4" style="color:rgba(26,20,16,0.1);">✦</span>
+      <span class="font-slovia text-5xl md:text-7xl font-black tracking-tight mx-8" style="color:rgba(26,20,16,0.06);">SOLACE</span>
+      <span class="text-2xl mx-4" style="color:rgba(26,20,16,0.1);">✦</span>
+      <span class="font-schabo text-sm tracking-[8px] uppercase mx-8" style="color:rgba(26,20,16,0.12);">Contemporary Clothing</span>
+      <span class="text-2xl mx-4" style="color:rgba(26,20,16,0.1);">✦</span>
+      <span class="font-slovia text-5xl md:text-7xl font-black tracking-tight mx-8" style="color:rgba(26,20,16,0.06);">SOLACE</span>
+      <span class="text-2xl mx-4" style="color:rgba(26,20,16,0.1);">✦</span>
+      <span class="font-schabo text-sm tracking-[8px] uppercase mx-8" style="color:rgba(26,20,16,0.12);">Autumn Winter 2024</span>
+    </div>
+  </section>
+
+  <!-- ==================== NEW ARRIVALS ==================== -->
+  <section id="new" class="content-z py-24 md:py-32 px-6 lg:px-12">
+    <div class="max-w-7xl mx-auto">
+      <!-- Header -->
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between mb-14 gap-4">
+        <div>
+          <p class="fade-up text-[10px] tracking-[5px] uppercase mb-3" style="color:var(--brown-light);">Just Dropped</p>
+          <h2 class="fade-up fd1 font-slovia text-4xl md:text-6xl font-extrabold tracking-tight" style="color:var(--dark);">New Arrivals</h2>
+        </div>
+        <a href="#" class="fade-up fd2 text-xs tracking-[3px] uppercase link-underline self-start md:self-auto" style="color:var(--brown);">View All →</a>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+        <!-- Product 1 -->
+        <div class="fade-up group cursor-pointer">
+          <div class="relative overflow-hidden mb-4" style="aspect-ratio:3/4;">
+            <img src="https://picsum.photos/seed/solace-coat-beige/600/800.jpg" alt="Wool Overcoat" class="w-full h-full object-cover img-zoom" style="filter:brightness(0.95);">
+            <div class="prod-overlay absolute inset-0 flex items-end p-4">
+              <span class="text-white text-[10px] tracking-[3px] uppercase">Quick View</span>
+            </div>
+            <span class="absolute top-3 left-3 px-3 py-1 text-[9px] tracking-[2px] uppercase font-semibold text-white" style="background:var(--dark);">New</span>
+          </div>
+          <h4 class="font-schabo text-sm font-semibold tracking-wide" style="color:var(--dark);">Wool Overcoat</h4>
+          <p class="text-xs mt-1" style="color:var(--brown-light);">Sand Beige</p>
+          <p class="font-schabo text-sm font-semibold mt-1.5" style="color:var(--dark);">$385</p>
+        </div>
+
+        <!-- Product 2 -->
+        <div class="fade-up fd1 group cursor-pointer">
+          <div class="relative overflow-hidden mb-4" style="aspect-ratio:3/4;">
+            <img src="https://picsum.photos/seed/solace-knit-black/600/800.jpg" alt="Ribbed Knit" class="w-full h-full object-cover img-zoom" style="filter:brightness(0.95);">
+            <div class="prod-overlay absolute inset-0 flex items-end p-4">
+              <span class="text-white text-[10px] tracking-[3px] uppercase">Quick View</span>
+            </div>
+          </div>
+          <h4 class="font-schabo text-sm font-semibold tracking-wide" style="color:var(--dark);">Ribbed Knit Top</h4>
+          <p class="text-xs mt-1" style="color:var(--brown-light);">Obsidian Black</p>
+          <p class="font-schabo text-sm font-semibold mt-1.5" style="color:var(--dark);">$145</p>
+        </div>
+
+        <!-- Product 3 -->
+        <div class="fade-up fd2 group cursor-pointer">
+          <div class="relative overflow-hidden mb-4" style="aspect-ratio:3/4;">
+            <img src="https://picsum.photos/seed/solace-trousers-olive/600/800.jpg" alt="Wide Trousers" class="w-full h-full object-cover img-zoom" style="filter:brightness(0.95);">
+            <div class="prod-overlay absolute inset-0 flex items-end p-4">
+              <span class="text-white text-[10px] tracking-[3px] uppercase">Quick View</span>
+            </div>
+            <span class="absolute top-3 left-3 px-3 py-1 text-[9px] tracking-[2px] uppercase font-semibold text-white" style="background:var(--gold);">Bestseller</span>
+          </div>
+          <h4 class="font-schabo text-sm font-semibold tracking-wide" style="color:var(--dark);">Wide Leg Trousers</h4>
+          <p class="text-xs mt-1" style="color:var(--brown-light);">Forest Olive</p>
+          <p class="font-schabo text-sm font-semibold mt-1.5" style="color:var(--dark);">$195</p>
+        </div>
+
+        <!-- Product 4 -->
+        <div class="fade-up fd3 group cursor-pointer">
+          <div class="relative overflow-hidden mb-4" style="aspect-ratio:3/4;">
+            <img src="https://picsum.photos/seed/solace-silk-ivory/600/800.jpg" alt="Silk Blouse" class="w-full h-full object-cover img-zoom" style="filter:brightness(0.95);">
+            <div class="prod-overlay absolute inset-0 flex items-end p-4">
+              <span class="text-white text-[10px] tracking-[3px] uppercase">Quick View</span>
+            </div>
+          </div>
+          <h4 class="font-schabo text-sm font-semibold tracking-wide" style="color:var(--dark);">Silk Drape Blouse</h4>
+          <p class="text-xs mt-1" style="color:var(--brown-light);">Ivory White</p>
+          <p class="font-schabo text-sm font-semibold mt-1.5" style="color:var(--dark);">$260</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== EDITORIAL ==================== -->
+  <section class="content-z relative overflow-hidden">
+    <div class="cream-layer-subtle"></div>
+    <div class="max-w-7xl mx-auto">
+      <div class="grid lg:grid-cols-2">
+        <!-- Image -->
+        <div class="fade-up relative overflow-hidden" style="aspect-ratio:4/5;max-height:700px;">
+          <img src="https://picsum.photos/seed/solace-editorial-warm/900/1100.jpg" alt="Editorial" class="w-full h-full object-cover" style="filter:brightness(0.9) contrast(1.05);">
+          <div class="absolute inset-0" style="background:linear-gradient(to right, transparent 60%, rgba(250,245,238,0.3) 100%);"></div>
+        </div>
+        <!-- Text -->
+        <div class="flex items-center px-8 md:px-16 lg:px-20 py-20">
+          <div>
+            <p class="fade-up text-[10px] tracking-[5px] uppercase mb-6" style="color:var(--gold);">The Collection</p>
+            <h2 class="fade-up fd1 font-slovia text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[0.95]" style="color:var(--dark);">
+              Quiet<br>Luxury,<br>Loud<br>Intent
+            </h2>
+            <p class="fade-up fd2 font-serif text-lg md:text-xl font-light italic leading-relaxed mt-8" style="color:var(--brown);">
+              Our AW24 collection draws from the stillness of Scandinavian winters — clean lines, 
+              rich textures, and a palette that whispers rather than shouts. Each piece is designed 
+              to be lived in, layered, and loved for years.
+            </p>
+            <a href="#" class="fade-up fd3 inline-flex items-center gap-3 mt-10 text-xs font-semibold tracking-[3px] uppercase link-underline" style="color:var(--dark);">
+              Discover AW24
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== COLLECTIONS / CATEGORIES ==================== -->
+  <section id="collections" class="content-z py-24 md:py-32 px-6 lg:px-12">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-14">
+        <p class="fade-up text-[10px] tracking-[5px] uppercase mb-3" style="color:var(--brown-light);">Shop By</p>
+        <h2 class="fade-up fd1 font-slovia text-4xl md:text-6xl font-extrabold tracking-tight" style="color:var(--dark);">Collections</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4 md:gap-6">
+        <!-- Women -->
+        <div class="fade-up cat-card relative overflow-hidden cursor-pointer group" style="aspect-ratio:3/4;">
+          <img src="https://picsum.photos/seed/solace-women-col/600/800.jpg" alt="Women" class="cat-img w-full h-full object-cover" style="filter:brightness(0.85);">
+          <div class="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-6">
+            <p class="text-[10px] tracking-[4px] uppercase text-white/60 mb-2">Collection</p>
+            <h3 class="font-slovia text-3xl md:text-4xl font-black text-white tracking-tight">Women</h3>
+            <span class="inline-flex items-center gap-2 mt-4 text-white text-[10px] tracking-[3px] uppercase opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+              Explore <i data-lucide="arrow-right" class="w-3 h-3"></i>
+            </span>
+          </div>
+        </div>
+
+        <!-- Men -->
+        <div class="fade-up fd1 cat-card relative overflow-hidden cursor-pointer group" style="aspect-ratio:3/4;">
+          <img src="https://picsum.photos/seed/solace-men-col/600/800.jpg" alt="Men" class="cat-img w-full h-full object-cover" style="filter:brightness(0.85);">
+          <div class="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-6">
+            <p class="text-[10px] tracking-[4px] uppercase text-white/60 mb-2">Collection</p>
+            <h3 class="font-slovia text-3xl md:text-4xl font-black text-white tracking-tight">Men</h3>
+            <span class="inline-flex items-center gap-2 mt-4 text-white text-[10px] tracking-[3px] uppercase opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+              Explore <i data-lucide="arrow-right" class="w-3 h-3"></i>
+            </span>
+          </div>
+        </div>
+
+        <!-- Accessories -->
+        <div class="fade-up fd2 cat-card relative overflow-hidden cursor-pointer group" style="aspect-ratio:3/4;">
+          <img src="https://picsum.photos/seed/solace-acc-col/600/800.jpg" alt="Accessories" class="cat-img w-full h-full object-cover" style="filter:brightness(0.85);">
+          <div class="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-6">
+            <p class="text-[10px] tracking-[4px] uppercase text-white/60 mb-2">Collection</p>
+            <h3 class="font-slovia text-3xl md:text-4xl font-black text-white tracking-tight">Accessories</h3>
+            <span class="inline-flex items-center gap-2 mt-4 text-white text-[10px] tracking-[3px] uppercase opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+              Explore <i data-lucide="arrow-right" class="w-3 h-3"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== LOOKBOOK ==================== -->
+  <section id="lookbook" class="content-z py-24 md:py-32" style="background:rgba(26,20,16,0.03);">
+    <div class="cream-layer-subtle"></div>
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 mb-12">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div>
+          <p class="fade-up text-[10px] tracking-[5px] uppercase mb-3" style="color:var(--brown-light);">Editorial</p>
+          <h2 class="fade-up fd1 font-slovia text-4xl md:text-6xl font-extrabold tracking-tight" style="color:var(--dark);">Lookbook</h2>
+        </div>
+        <div class="fade-up fd2 flex gap-3">
+          <button id="lookLeft" class="w-10 h-10 flex items-center justify-center border transition-colors duration-300 hover:bg-black hover:text-white hover:border-black" style="border-color:var(--dark);color:var(--dark);">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <button id="lookRight" class="w-10 h-10 flex items-center justify-center border transition-colors duration-300 hover:bg-black hover:text-white hover:border-black" style="border-color:var(--dark);color:var(--dark);">
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Horizontal Scroll -->
+    <div id="lookbookContainer" class="lookbook-scroll flex gap-5 overflow-x-auto px-6 lg:px-12 pb-4 snap-x snap-mandatory">
+      <div class="snap-start flex-shrink-0 w-[280px] md:w-[340px] group cursor-pointer">
+        <div class="overflow-hidden mb-3" style="aspect-ratio:3/4;"><img src="https://picsum.photos/seed/solace-look1/500/670.jpg" alt="" class="w-full h-full object-cover img-zoom" style="filter:brightness(0.9);"></div>
+        <p class="font-schabo text-xs tracking-[2px] uppercase" style="color:var(--brown-light);">Look 01</p>
+        <p class="font-schabo text-sm font-semibold mt-0.5" style="color:var(--dark);">The Oversized Trench</p>
+      </div>
+      <div class="snap-start flex-shrink-0 w-[280px] md:w-[340px] group cursor-pointer">
+        <div class="overflow-hidden mb-3" style="aspect-ratio:3/4;"><img src="https://picsum.photos/seed/solace-look2/500/670.jpg" alt="" class="w-full h-full object-cover img-zoom" style="filter:brightness(0.9);"></div>
+        <p class="font-schabo text-xs tracking-[2px] uppercase" style="color:var(--brown-light);">Look 02</p>
+        <p class="font-schabo text-sm font-semibold mt-0.5" style="color:var(--dark);">Layered Neutrals</p>
+      </div>
+      <div class="snap-start flex-shrink-0 w-[280px] md:w-[340px] group cursor-pointer">
+        <div class="overflow-hidden mb-3" style="aspect-ratio:3/4;"><img src="https://picsum.photos/seed/solace-look3/500/670.jpg" alt="" class="w-full h-full object-cover img-zoom" style="filter:brightness(0.9);"></div>
+        <p class="font-schabo text-xs tracking-[2px] uppercase" style="color:var(--brown-light);">Look 03</p>
+        <p class="font-schabo text-sm font-semibold mt-0.5" style="color:var(--dark);">Silk & Structure</p>
+      </div>
+      <div class="snap-start flex-shrink-0 w-[280px] md:w-[340px] group cursor-pointer">
+        <div class="overflow-hidden mb-3" style="aspect-ratio:3/4;"><img src="https://picsum.photos/seed/solace-look4/500/670.jpg" alt="" class="w-full h-full object-cover img-zoom" style="filter:brightness(0.9);"></div>
+        <p class="font-schabo text-xs tracking-[2px] uppercase" style="color:var(--brown-light);">Look 04</p>
+        <p class="font-schabo text-sm font-semibold mt-0.5" style="color:var(--dark);">Midnight Formal</p>
+      </div>
+      <div class="snap-start flex-shrink-0 w-[280px] md:w-[340px] group cursor-pointer">
+        <div class="overflow-hidden mb-3" style="aspect-ratio:3/4;"><img src="https://picsum.photos/seed/solace-look5/500/670.jpg" alt="" class="w-full h-full object-cover img-zoom" style="filter:brightness(0.9);"></div>
+        <p class="font-schabo text-xs tracking-[2px] uppercase" style="color:var(--brown-light);">Look 05</p>
+        <p class="font-schabo text-sm font-semibold mt-0.5" style="color:var(--dark);">Casual Elegance</p>
+      </div>
+      <div class="snap-start flex-shrink-0 w-[280px] md:w-[340px] group cursor-pointer">
+        <div class="overflow-hidden mb-3" style="aspect-ratio:3/4;"><img src="https://picsum.photos/seed/solace-look6/500/670.jpg" alt="" class="w-full h-full object-cover img-zoom" style="filter:brightness(0.9);"></div>
+        <p class="font-schabo text-xs tracking-[2px] uppercase" style="color:var(--brown-light);">Look 06</p>
+        <p class="font-schabo text-sm font-semibold mt-0.5" style="color:var(--dark);">Winter Essentials</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BRAND STORY ==================== -->
+  <section id="story" class="content-z py-24 md:py-32 px-6 lg:px-12">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <!-- Image -->
+        <div class="fade-up relative">
+          <div class="overflow-hidden" style="aspect-ratio:4/5;">
+            <img src="https://picsum.photos/seed/solace-atelier-story/800/1000.jpg" alt="Atelier" class="w-full h-full object-cover" style="filter:brightness(0.92) contrast(1.05);">
+          </div>
+          <!-- Decorative frame -->
+          <div class="absolute -top-4 -left-4 w-24 h-24 border-t-2 border-l-2" style="border-color:var(--gold);"></div>
+          <div class="absolute -bottom-4 -right-4 w-24 h-24 border-b-2 border-r-2" style="border-color:var(--gold);"></div>
+        </div>
+
+        <!-- Text -->
+        <div>
+          <p class="fade-up text-[10px] tracking-[5px] uppercase mb-6" style="color:var(--gold);">Our Story</p>
+          <h2 class="fade-up fd1 font-slovia text-4xl md:text-5xl font-black tracking-tight leading-[0.95]" style="color:var(--dark);">
+            Born From<br>a Belief in<br>Less, Better
+          </h2>
+          <div class="fade-up fd2 sep my-8"></div>
+          <p class="fade-up fd2 text-sm leading-[1.8]" style="color:var(--brown);">
+            SOLACE was founded in 2019 with a simple conviction: clothing should be thoughtful, not trend-driven. 
+            We work with small, family-run ateliers across Portugal and Japan, choosing fabrics that age beautifully 
+            and constructions that endure.
+          </p>
+          <p class="fade-up fd3 text-sm leading-[1.8] mt-4" style="color:var(--brown);">
+            Every collection is intentionally small — never more than 50 pieces. Because we believe 
+            the best wardrobe is one where every item earns its place.
+          </p>
+
+          <!-- Values -->
+          <div class="fade-up fd4 grid grid-cols-3 gap-6 mt-10">
+            <div>
+              <p class="font-slovia text-3xl font-black" style="color:var(--dark);">100%</p>
+              <p class="text-[10px] tracking-[2px] uppercase mt-1" style="color:var(--brown-light);">Natural Fabrics</p>
+            </div>
+            <div>
+              <p class="font-slovia text-3xl font-black" style="color:var(--dark);">12</p>
+              <p class="text-[10px] tracking-[2px] uppercase mt-1" style="color:var(--brown-light);">Ateliers</p>
+            </div>
+            <div>
+              <p class="font-slovia text-3xl font-black" style="color:var(--dark);">0</p>
+              <p class="text-[10px] tracking-[2px] uppercase mt-1" style="color:var(--brown-light);">Waste Policy</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== QUOTE BANNER ==================== -->
+  <section class="content-z py-20 md:py-28 relative overflow-hidden" style="background:var(--dark);">
+    <div class="cream-layer-subtle" style="opacity:0.08;"></div>
+    <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+      <p class="fade-up font-serif text-2xl md:text-4xl font-light italic leading-relaxed" style="color:var(--gold-light);">
+        "Fashion is not something that exists in dresses only. Fashion is in the sky, in the street. 
+        Fashion has to do with ideas, the way we live, what is happening."
+      </p>
+      <p class="fade-up fd2 text-[10px] tracking-[4px] uppercase mt-8" style="color:var(--brown-light);">Coco Chanel</p>
+    </div>
+  </section>
+
+  <!-- ==================== NEWSLETTER ==================== -->
+  <section class="content-z py-24 md:py-32 px-6 lg:px-12">
+    <div class="max-w-2xl mx-auto text-center">
+      <p class="fade-up text-[10px] tracking-[5px] uppercase mb-6" style="color:var(--brown-light);">Stay Connected</p>
+      <h2 class="fade-up fd1 font-slovia text-3xl md:text-5xl font-black tracking-tight" style="color:var(--dark);">Join the Solace World</h2>
+      <p class="fade-up fd2 font-serif text-lg font-light italic mt-4" style="color:var(--brown);">
+        Early access to new collections, behind-the-scenes stories, and exclusive offers.
+      </p>
+
+      <form id="nlForm" class="fade-up fd3 mt-10 flex flex-col sm:flex-row gap-3 max-w-lg mx-auto">
+        <input type="email" placeholder="Your email address" required class="input-elegant flex-1 px-6 py-4 text-sm border transition-all duration-300" style="border-color:rgba(26,20,16,0.15);background:rgba(250,245,238,0.6);color:var(--dark);font-family:'Schabo Condensed',sans-serif;">
+        <button type="submit" class="px-8 py-4 text-xs font-semibold tracking-[3px] uppercase text-white transition-all duration-300 hover:tracking-[4px] hover:opacity-90" style="background:var(--dark);">
+          Subscribe
+        </button>
+      </form>
+      <p id="nlMsg" class="text-xs mt-4 hidden" style="color:var(--gold);"></p>
+      <p class="fade-up fd4 text-[10px] mt-4" style="color:var(--brown-light);">No spam. Unsubscribe anytime.</p>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="content-z border-t" style="border-color:rgba(26,20,16,0.08);background:rgba(26,20,16,0.02);">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 py-16">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-10">
+        <!-- Brand -->
+        <div class="col-span-2 md:col-span-1">
+          <a href="#" class="font-slovia text-2xl font-extrabold tracking-tight" style="color:var(--dark);">SOLACE</a>
+          <p class="text-xs leading-relaxed mt-4" style="color:var(--brown-light);">
+            Contemporary clothing for those who value substance over spectacle.
+          </p>
+          <div class="flex gap-4 mt-6">
+            <a href="#" class="transition-colors duration-300 hover:opacity-60" style="color:var(--brown);"><i data-lucide="instagram" class="w-4 h-4"></i></a>
+            <a href="#" class="transition-colors duration-300 hover:opacity-60" style="color:var(--brown);"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+            <a href="#" class="transition-colors duration-300 hover:opacity-60" style="color:var(--brown);"><i data-lucide="youtube" class="w-4 h-4"></i></a>
+          </div>
+        </div>
+
+        <!-- Shop -->
+        <div>
+          <p class="font-schabo text-xs font-semibold tracking-[3px] uppercase mb-5" style="color:var(--dark);">Shop</p>
+          <ul class="space-y-3">
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">New Arrivals</a></li>
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Women</a></li>
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Men</a></li>
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Accessories</a></li>
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Sale</a></li>
+          </ul>
+        </div>
+
+        <!-- Company -->
+        <div>
+          <p class="font-schabo text-xs font-semibold tracking-[3px] uppercase mb-5" style="color:var(--dark);">Company</p>
+          <ul class="space-y-3">
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Our Story</a></li>
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Sustainability</a></li>
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Ateliers</a></li>
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Careers</a></li>
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Press</a></li>
+          </ul>
+        </div>
+
+        <!-- Help -->
+        <div>
+          <p class="font-schabo text-xs font-semibold tracking-[3px] uppercase mb-5" style="color:var(--dark);">Help</p>
+          <ul class="space-y-3">
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Shipping & Returns</a></li>
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Size Guide</a></li>
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Care Instructions</a></li>
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Contact Us</a></li>
+            <li><a href="#" class="text-xs transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">FAQ</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom -->
+      <div class="sep mt-12 mb-6"></div>
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-[10px] tracking-[2px]" style="color:var(--brown-light);">© 2024 SOLACE. All rights reserved.</p>
+        <div class="flex gap-6">
+          <a href="#" class="text-[10px] tracking-[1px] transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Privacy Policy</a>
+          <a href="#" class="text-[10px] tracking-[1px] transition-colors duration-300 hover:opacity-60" style="color:var(--brown-light);">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast px-6 py-4 rounded-none text-sm font-semibold" style="background:var(--dark);color:var(--cream);"></div>
+
+  <!-- Back to Top -->
+  <button id="btt" class="fixed bottom-6 right-6 z-50 w-10 h-10 flex items-center justify-center border transition-all duration-300 opacity-0 pointer-events-none hover:bg-black hover:text-white hover:border-black" style="border-color:var(--dark);color:var(--dark);background:rgba(250,245,238,0.8);backdrop-filter:blur(10px);">
+    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+  </button>
+
+  <script>
+    // ============ LUCIDE ============
+    lucide.createIcons();
+
+    // ============ LOADING TRIGGER (re-trigger fade-ups) ============
+    window.addEventListener('load', () => {
+      document.querySelectorAll('.fade-up').forEach(el => {
+        if (el.getBoundingClientRect().top < window.innerHeight) {
+          el.classList.add('visible');
+        }
+      });
+    });
+
+    // ============ SCROLL REVEAL ============
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          revealObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.fade-up').forEach(el => revealObs.observe(el));
+
+    // ============ NAV SCROLL EFFECT ============
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      if (scrollY > 80) {
+        nav.classList.add('nav-scrolled');
+      } else {
+        nav.classList.remove('nav-scrolled');
+      }
+    });
+
+    // ============ MOBILE MENU ============
+    const mobBtn = document.getElementById('mobBtn');
+    const mobMenu = document.getElementById('mobMenu');
+    const mobClose = document.getElementById('mobClose');
+    mobBtn.addEventListener('click', () => { mobMenu.classList.remove('hidden'); mobMenu.classList.add('flex'); });
+    mobClose.addEventListener('click', () => { mobMenu.classList.add('hidden'); mobMenu.classList.remove('flex'); });
+    document.querySelectorAll('.mob-link').forEach(l => l.addEventListener('click', () => { mobMenu.classList.add('hidden'); mobMenu.classList.remove('flex'); }));
+
+    // ============ SMOOTH SCROLL ============
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const t = document.querySelector(a.getAttribute('href'));
+        if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // ============ LOOKBOOK SCROLL BUTTONS ============
+    const lookContainer = document.getElementById('lookbookContainer');
+    document.getElementById('lookLeft').addEventListener('click', () => {
+      lookContainer.scrollBy({ left: -360, behavior: 'smooth' });
+    });
+    document.getElementById('lookRight').addEventListener('click', () => {
+      lookContainer.scrollBy({ left: 360, behavior: 'smooth' });
+    });
+
+    // ============ BACK TO TOP ============
+    const btt = document.getElementById('btt');
+    window.addEventListener('scroll', () => {
+      if (scrollY > 600) { btt.classList.remove('opacity-0', 'pointer-events-none'); btt.classList.add('opacity-100', 'pointer-events-auto'); }
+      else { btt.classList.add('opacity-0', 'pointer-events-none'); btt.classList.remove('opacity-100', 'pointer-events-auto'); }
+    });
+    btt.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // ============ TOAST ============
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    // ============ NEWSLETTER ============
+    document.getElementById('nlForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const m = document.getElementById('nlMsg');
+      m.classList.remove('hidden');
+      m.textContent = '✦ Welcome to the Solace world. Check your inbox.';
+      this.reset();
+      setTimeout(() => m.classList.add('hidden'), 5000);
+    });
+
+    // ============ LIQUID TEXT MOUSE INTERACTION ============
+    const liquidEl = document.querySelector('.liquid-text');
+    if (liquidEl) {
+      document.addEventListener('mousemove', (e) => {
+        const x = (e.clientX / window.innerWidth - 0.5) * 4;
+        const y = (e.clientY / window.innerHeight - 0.5) * 2;
+        liquidEl.style.transform = `translateX(${x}px) translateY(${y}px)`;
+      });
+    }
+
+    // ============ PRODUCT CLICK → TOAST ============
+    document.querySelectorAll('.group.cursor-pointer').forEach(card => {
+      card.addEventListener('click', () => {
+        const name = card.querySelector('h4');
+        if (name) showToast(`Viewing: ${name.textContent}`);
+      });
+    });
+
+    // ============ PARALLAX ON EDITORIAL IMAGE ============
+    const editorialImg = document.querySelector('.grid.lg\\:grid-cols-2 .overflow-hidden img');
+    if (editorialImg) {
+      window.addEventListener('scroll', () => {
+        const rect = editorialImg.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          const progress = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
+          editorialImg.style.transform = `scale(1.05) translateY(${(progress - 0.5) * 30}px)`;
+        }
+      });
+    }
+  </script>
+</body>
+</html>
